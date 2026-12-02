@@ -24,6 +24,8 @@ La idea es usarlo como:
 - `clase-12`: Firebase Authentication, AuthContext, login/registro, roles y rutas protegidas
 - `clase-13`: React-Bootstrap, styled-components, React Icons, SEO con React Helmet y búsqueda global
 - `clase-14`: diseño mobile-first, UX/accesibilidad, Spinner y paginación con Firestore
+- `clase-15`: despliegue en Vercel/Netlify, pruebas en producción, rewrites para SPA y consigna de la entrega final
+- `clase-16`: revisión final, modal de confirmación, React Toastify, code splitting con React.lazy y presentación del proyecto
 
 ## Nota
 
