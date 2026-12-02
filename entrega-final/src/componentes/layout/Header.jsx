@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import CartWidget from '../CartWidget/CartWidget';
 import { useAuth } from '../../context/AuthContext';
+import { CATEGORIAS } from '../../data/categorias';
 import styles from './Header.module.css';
 
 function Header() {
@@ -50,6 +51,9 @@ function Header() {
         <nav className={styles.nav}>
           <NavLink to="/"          end className={({ isActive }) => isActive ? styles.active : ''}>Inicio</NavLink>
           <NavLink to="/productos"     className={({ isActive }) => isActive ? styles.active : ''}>Productos</NavLink>
+          {user?.rol === 'admin' && (
+            <NavLink to="/gestion" className={({ isActive }) => isActive ? styles.active : ''}>Gestión</NavLink>
+          )}
           {/* Cambia según haya sesión o no */}
           {user ? (
             <NavLink to="/perfil" className={({ isActive }) => isActive ? styles.active : ''}>Mi cuenta</NavLink>
@@ -61,7 +65,7 @@ function Header() {
       </div>
 
       <div className={styles.categorias}>
-        {['Computadoras', 'Monitores', 'Periféricos', 'Audio', 'Fotografía', 'Almacenamiento'].map(cat => (
+        {CATEGORIAS.map(cat => (
           <Link
             key={cat}
             to={`/productos?categoria=${encodeURIComponent(cat)}`}

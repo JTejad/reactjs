@@ -1,22 +1,30 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { obtenerProducto } from '../../firebase/productos';
+import Cargando from '../../componentes/Cargando/Cargando';
+import MensajeError from '../../componentes/MensajeError/MensajeError';
 import styles from './ProductoDetalle.module.css';
 
 function ProductoDetalle() {
   const { id } = useParams();
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('/data/productos.json')
-      .then(res => res.json())
-      .then(data => setProducto(data.find(p => p.id === parseInt(id)) || null))
-      .catch(err => console.error(err))
+    setCargando(true);
+    setError(null);
+    obtenerProducto(id)
+      .then(data => setProducto(data))
+      .catch(err => {
+        console.error('Error al cargar el producto:', err);
+        setError('No pudimos cargar el producto. Intentá de nuevo en unos minutos.');
+      })
       .finally(() => setCargando(false));
   }, [id]);
 
@@ -26,8 +34,13 @@ function ProductoDetalle() {
     setTimeout(() => setAgregado(false), 2500);
   };
 
-  if (cargando) return <p style={{ padding: '2rem', color: '#666' }}>Cargando producto...</p>;
-  if (!producto) return <p style={{ padding: '2rem', color: '#c00' }}>Producto no encontrado.</p>;
+  if (cargando) return <Cargando texto="Cargando producto..." />;
+  if (error)    return <MensajeError mensaje={error} />;
+  if (!producto) {
+    return (
+      <MensajeError mensaje={<>Este producto no existe o ya no está disponible. <Link to="/productos">Ver el catálogo</Link></>} />
+    );
+  }
 
   const descuento = producto.precioAnterior
     ? Math.round((1 - producto.precio / producto.precioAnterior) * 100)

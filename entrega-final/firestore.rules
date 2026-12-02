@@ -1,0 +1,26 @@
+// Reglas de seguridad de Firestore para TechStore.
+// Se pegan en la consola: Firestore Database → Reglas → Publicar.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ¿El usuario logueado tiene rol "admin" en la colección usuarios?
+    function esAdmin() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+    }
+
+    // Catálogo: lo ve cualquiera, solo los admins lo modifican
+    match /productos/{productoId} {
+      allow read: if true;
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Cada usuario puede leer solo su propio documento (para saber su rol).
+    // Nadie puede cambiarse el rol desde la app: se asigna a mano en la consola.
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

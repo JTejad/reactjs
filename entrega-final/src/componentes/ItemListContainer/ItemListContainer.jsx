@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ItemList from '../ItemList/ItemList';
+import Cargando from '../Cargando/Cargando';
+import MensajeError from '../MensajeError/MensajeError';
+import { obtenerProductos } from '../../firebase/productos';
 
 // Saca tildes y mayúsculas para que "camara" encuentre "Cámara"
 const normalizar = (texto) =>
@@ -14,19 +17,24 @@ function ItemListContainer() {
   const categoria = searchParams.get('categoria');
   const busqueda = (searchParams.get('q') || '').trim();
 
-  useEffect(() => {
-    fetch('/data/productos.json')
-      .then(res => {
-        if (!res.ok) throw new Error('No se pudieron cargar los productos.');
-        return res.json();
-      })
+  const cargarProductos = () => {
+    setCargando(true);
+    setError(null);
+    obtenerProductos()
       .then(data => setProductos(data))
-      .catch(err => setError(err.message))
+      .catch(err => {
+        console.error('Error al cargar productos:', err);
+        setError('No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.');
+      })
       .finally(() => setCargando(false));
+  };
+
+  useEffect(() => {
+    cargarProductos();
   }, []);
 
-  if (cargando) return <p style={{ color: '#666', padding: '2rem' }}>Cargando productos...</p>;
-  if (error)    return <p style={{ color: '#c00', padding: '2rem' }}>Error: {error}</p>;
+  if (cargando) return <Cargando texto="Cargando productos..." />;
+  if (error)    return <MensajeError mensaje={error} onReintentar={cargarProductos} />;
 
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean);
 
